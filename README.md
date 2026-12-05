@@ -36,3 +36,7 @@ python -m unittest discover -s tests -v
 ```
 
 Phase 1 intentionally uses conservative color matching, not the previous incompatible neural checkpoint. Proper pretrained harmonization and model benchmarking belong to phase 2. This development branch is not yet validated on Hugging Face.
+
+## Phase 2 image processing
+
+Default HARMONIZATION_MODE=color uses bounded per-subject local color matching. The editor offers intensity and optional contact shadows. Set HARMONIZATION_MODE=neural only after installing a trusted compatible upstream Harmonizer source, its dependencies and checkpoint, and setting HARMONIZER_SOURCE_DIR and HARMONIZER_CHECKPOINT. The optional adapter validates weights strictly and falls back to local color matching on failure. The official model has noncommercial licensing restrictions; review upstream terms before deployment. Neural inference has not yet been validated against the upstream checkpoint. Shadows are heuristic and off by default.
