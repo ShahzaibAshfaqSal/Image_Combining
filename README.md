@@ -40,3 +40,11 @@ Phase 1 intentionally uses conservative color matching, not the previous incompa
 ## Phase 2 image processing
 
 Default HARMONIZATION_MODE=color uses bounded per-subject local color matching. The editor offers intensity and optional contact shadows. Set HARMONIZATION_MODE=neural only after installing a trusted compatible upstream Harmonizer source, its dependencies and checkpoint, and setting HARMONIZER_SOURCE_DIR and HARMONIZER_CHECKPOINT. The optional adapter validates weights strictly and falls back to local color matching on failure. The official model has noncommercial licensing restrictions; review upstream terms before deployment. Neural inference has not yet been validated against the upstream checkpoint. Shadows are heuristic and off by default.
+
+## Editor and benchmarking
+
+The responsive vanilla JS editor uses source-image coordinates, pointer events for mouse/touch, aspect ratio lock, reset and side-by-side comparison. Set ALPHA_MATTING=1 to test the optional rembg matting step; disabled by default because CPU latency can increase. CPU provider is explicit. Run the benchmark separately for each supported model using consented sample images:
+
+    python scripts/benchmark_segmentation.py --model u2net_human_seg --images samples/person.jpg --output benchmark/u2net
+
+Compare saved cutouts and timing/RSS output before changing SEGMENTATION_MODEL. The GitHub Actions workflow runs unit tests, syntax checks and a Docker health smoke test; it does not download models or benchmark inference. The optional neural model still requires trusted upstream source, compatible checkpoint and separate dependencies.
