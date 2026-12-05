@@ -8,6 +8,30 @@ from PIL import Image, ImageFilter, ImageOps
 log = logging.getLogger(__name__)
 
 
+def apply_source_mask(source, mask):
+    """Use the segmentation result as alpha, retaining the source RGB detail."""
+    source = source.convert("RGBA")
+    mask = mask.convert("L")
+    if mask.size != source.size:
+        mask = mask.resize(source.size, Image.Resampling.LANCZOS)
+    from PIL import ImageChops
+    source.putalpha(ImageChops.multiply(source.getchannel("A"), mask))
+    return crop_subject(source)
+
+
+def export_geometry(bg, coords, requested=1, max_side=4096):
+    """Scale the canvas and all placements together, without exceeding the pixel budget."""
+    factor = min(requested, max_side / max(bg.size))
+    for i in (0,4):
+        factor = min(factor, max_side / max(coords[i+2:i+4]))
+    factor = max(1.0, factor)
+    size = tuple(max(1, round(v*factor)) for v in bg.size)
+    scaled = [round(v*factor) for v in coords]
+    for i in (2,3,6,7):
+        scaled[i] = max(1,scaled[i])
+    return size, scaled
+
+
 def crop_subject(image):
     """Remove low-confidence isolated haze but retain a soft alpha boundary."""
     image = image.convert("RGBA")
