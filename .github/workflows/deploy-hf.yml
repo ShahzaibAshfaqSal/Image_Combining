@@ -45,6 +45,6 @@ jobs:
           api = HfApi(token=token)
           result = api.upload_folder(repo_id="Shzaib/photo-fusion", repo_type="space",
               folder_path=".", allow_patterns=files,
-              commit_message="Deploy Photo Fusion V2 from GitHub " + os.environ["RELEASE_SHA"][:7])
+              commit_message="Deploy Photo Fusion V2.1 from GitHub " + os.environ["RELEASE_SHA"][:7])
           print("Space commit:", result.oid)
           PY
