@@ -3,7 +3,7 @@ import logging
 import os
 
 import numpy as np
-from PIL import Image, ImageFilter, ImageChops
+from PIL import Image, ImageFilter, ImageOps
 
 log = logging.getLogger(__name__)
 
@@ -75,15 +75,23 @@ def contact_shadow(person, canvas_size, x, y, strength=.3):
     return layer
 
 
-def render(p1,p2,bg,coords, *, mode="plain", strength=.65, shadows=False):
+def render(p1,p2,bg,coords, *, mode="plain", strength=.65, shadows=False, transforms=None):
     """Return a composite and the actual harmonization method used."""
     if mode not in ("plain","color","neural"):
         raise ValueError("Unknown harmonization mode")
     layers = []
-    for person,(x,y,w,h) in zip((p1,p2),(coords[:4],coords[4:])):
-        if x+w<=0 or y+h<=0 or x>=bg.width or y>=bg.height:
+    transforms = transforms or [(0,False),(0,False)]
+    for person,(x,y,w,h),(angle,flip) in zip((p1,p2),(coords[:4],coords[4:]),transforms):
+        person = person.resize((w,h),Image.Resampling.LANCZOS)
+        if flip:
+            person = ImageOps.mirror(person)
+        if angle:
+            person = person.rotate(-angle, resample=Image.Resampling.BICUBIC, expand=True)
+            x += round((w-person.width)/2)
+            y += round((h-person.height)/2)
+        if x+person.width<=0 or y+person.height<=0 or x>=bg.width or y>=bg.height:
             continue
-        layers.append((person.resize((w,h),Image.Resampling.LANCZOS),x,y))
+        layers.append((person,x,y))
     result = bg.convert("RGBA").copy()
     if shadows and mode != "plain":
         for person,x,y in layers:
@@ -109,7 +117,7 @@ def render(p1,p2,bg,coords, *, mode="plain", strength=.65, shadows=False):
             return result,"neural"
         except Exception:
             log.exception("Neural harmonization unavailable; using bounded local color matching")
-            return render(p1,p2,bg,coords,mode="color",strength=strength,shadows=shadows)
+            return render(p1,p2,bg,coords,mode="color",strength=strength,shadows=shadows,transforms=transforms)
     for person,x,y in layers:
         if mode == "color":
             person = color_match(person,bg,x,y,strength)
