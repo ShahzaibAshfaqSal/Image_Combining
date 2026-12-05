@@ -36,7 +36,7 @@ processing = threading.RLock()
 
 @lru_cache(maxsize=1)
 def segmentation_session():
-    return new_session(model_name=os.getenv("SEGMENTATION_MODEL", "u2net_human_seg"))
+    return new_session(model_name=os.getenv("SEGMENTATION_MODEL", "u2net_human_seg"), providers=["CPUExecutionProvider"])
 
 
 def read_upload(key):
@@ -62,7 +62,7 @@ def read_upload(key):
 
 
 def extract(image):
-    result = remove(image, session=segmentation_session()).convert("RGBA")
+    result = remove(image, session=segmentation_session(), alpha_matting=os.getenv("ALPHA_MATTING", "0") == "1").convert("RGBA")
     return crop_subject(result)
 
 
