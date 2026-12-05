@@ -218,6 +218,8 @@ async function saveComposite() {
             body: JSON.stringify({
                 session_id: sessionId,
                 retain_final: document.getElementById('retain-final').checked,
+                strength: Number(document.getElementById('harmonization-strength').value) / 100,
+                shadows: document.getElementById('contact-shadows').checked,
                 x1: person1.x / scale,
                 y1: person1.y / scale,
                 w1: person1.w / scale,
@@ -279,6 +281,8 @@ async function finalizeImage() {
             body: JSON.stringify({
                 session_id: sessionId,
                 retain_final: document.getElementById('retain-final').checked,
+                strength: Number(document.getElementById('harmonization-strength').value) / 100,
+                shadows: document.getElementById('contact-shadows').checked,
                 x1: person1.x / scale,
                 y1: person1.y / scale,
                 w1: person1.w / scale,
@@ -361,6 +365,8 @@ async function applyHarmonizer() {
             body: JSON.stringify({
                 session_id: sessionId,
                 retain_final: document.getElementById('retain-final').checked,
+                strength: Number(document.getElementById('harmonization-strength').value) / 100,
+                shadows: document.getElementById('contact-shadows').checked,
                 x1: person1.x / scale,
                 y1: person1.y / scale,
                 w1: person1.w / scale,
