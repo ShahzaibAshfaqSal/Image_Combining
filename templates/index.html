@@ -19,7 +19,7 @@
 <label class="upload">Person 2<input id="person2" type="file" accept="image/jpeg,image/png,image/webp"><img id="person2-preview" alt="Person 2 preview" hidden></label>
 <label class="upload">Background<input id="background" type="file" accept="image/jpeg,image/png,image/webp"><img id="background-preview" alt="Background preview" hidden></label>
 </div>
-<p class="muted">JPEG, PNG or WebP · 48 MiB combined upload limit · Temporary files expire after inactivity.</p>
+<p class="muted">JPEG, PNG or WebP · 48 MiB combined upload limit · Temporary files expire after inactivity. Retained images may be lost when the server restarts.</p>
 <button id="upload-btn" type="button">Extract people</button>
 <p id="upload-status" role="status" aria-live="polite"></p>
 </section>
@@ -33,6 +33,8 @@
 <label>Vertical position <input id="y" type="range"></label>
 <label>Width <input id="w" type="range" min="1"></label>
 <label>Height <input id="h" type="range" min="1"></label>
+<label>Rotation <output id="angle-value">0°</output><input id="angle" type="range" min="-180" max="180" value="0"></label>
+<label class="check"><input id="flip" type="checkbox"> Flip horizontally</label>
 <label class="check"><input id="lock-ratio" type="checkbox" checked> Preserve aspect ratio</label>
 <button id="reset" type="button" class="secondary">Reset placement</button>
 <hr>
