@@ -27,7 +27,7 @@ def load_harmonizer():
     return network.cpu().eval()
 
 
-def neural_harmonize(composite, mask):
+def neural_harmonize(composite, mask, strength=.8):
     """Use the official demo inference contract, preserving unmasked pixels."""
     import torch
     from torchvision.transforms.functional import to_tensor
@@ -48,7 +48,6 @@ def neural_harmonize(composite, mask):
     # Resize signed deltas without quantization. No changes outside the subject mask.
     delta = np.stack([np.asarray(Image.fromarray(delta[:,:,c].astype(np.float32)).resize(rgb.size, Image.Resampling.BILINEAR)) for c in range(3)], axis=2)
     rgba = np.array(composite.convert("RGBA"))
-    strength = float(os.getenv("HARMONIZATION_STRENGTH", "0.8"))
     if not 0 <= strength <= 1:
         raise ValueError("HARMONIZATION_STRENGTH must be between 0 and 1")
     alpha = np.asarray(mask, dtype=np.float32)[:,:,None] / 255
