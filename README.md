@@ -1,3 +1,14 @@
+---
+title: Photo Fusion
+emoji: 🌖
+colorFrom: pink
+colorTo: red
+sdk: docker
+pinned: false
+license: apache-2.0
+short_description: It lets you combine  two different people on same background
+---
+
 # Photo Fusion V2 (development)
 
 Two person photographs + background -> person extraction -> interactive placement -> composite and conservative foreground-only color matching.
@@ -48,3 +59,6 @@ The responsive vanilla JS editor uses source-image coordinates, pointer events f
     python scripts/benchmark_segmentation.py --model u2net_human_seg --images samples/person.jpg --output benchmark/u2net
 
 Compare saved cutouts and timing/RSS output before changing SEGMENTATION_MODEL. The GitHub Actions workflow runs unit tests, syntax checks and a Docker health smoke test; it does not download models or benchmark inference. The optional neural model still requires trusted upstream source, compatible checkpoint and separate dependencies.
+
+## Release
+Rotation and horizontal flip are supported. The Space uses free CPU Basic and a private ephemeral archive; no paid storage is configured. See the upstream Harmonizer license before enabling neural mode.
