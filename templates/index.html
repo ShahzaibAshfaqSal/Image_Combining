@@ -1,106 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Image Composer</title>
-    <link rel="stylesheet" href="static/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Photo Fusion — Compose naturally</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/script.js" defer></script>
 </head>
 <body>
-    <h1>Image Composer</h1>
-
-    <section class="upload-container">
-        <h2>Image Upload</h2>
-        <div class="upload-group">
-            <label for="person1">Upload Person 1:</label>
-            <input type="file" id="person1" accept="image/*">
-            <img id="person1-preview" src="" alt="Person 1 Preview" style="display:none; max-width: 100px;">
-            <button class="remove-btn" onclick="removeImage('person1', 'person1-preview')">Remove</button>
-        </div>
-        <div class="upload-group">
-            <label for="person2">Upload Person 2:</label>
-            <input type="file" id="person2" accept="image/*">
-            <img id="person2-preview" src="" alt="Person 2 Preview" style="display:none; max-width: 100px;">
-            <button class="remove-btn" onclick="removeImage('person2', 'person2-preview')">Remove</button>
-        </div>
-        <div class="upload-group">
-            <label for="background">Upload Background:</label>
-            <input type="file" id="background" accept="image/*">
-            <img id="background-preview" src="" alt="Background Preview" style="display:none; max-width: 100px;">
-            <button class="remove-btn" onclick="removeImage('background', 'background-preview')">Remove</button>
-        </div>
-        <button id="upload-btn">Process Images</button>
-        <div id="loader" class="loader"></div>
-    </section>
-
-    <section class="result-container" id="result" style="display:none;">
-        <h2>Composite Preview</h2>
-        <canvas id="composite-canvas"></canvas>
-        <label><input type="checkbox" id="retain-final"> Allow this final composition to be stored privately until the archive reaches its size limit. Unchecked images expire with the session.</label>
-        <label for="harmonization-strength">Color matching intensity</label>
-        <input id="harmonization-strength" type="range" min="0" max="100" value="65">
-        <label><input id="contact-shadows" type="checkbox"> Add soft ground shadows (standing subjects only)</label>
-        <button id="finalize-btn" style="display:none;">Finalize Image</button>
-        <div id="loader1" class="loader"></div>
-        <div id="status-message"></div>
-
-        <div class="p1-controls">
-            <h3>Person 1 Adjustments</h3>
-            <div class="upload-group">
-                <label for="person1-width">Person 1 Width:</label>
-                <input type="range" id="person1-width" min="30" max="300" value="100">
-                <span id="person1-width-value">100px</span>
-            </div>
-            <div class="upload-group">
-                <label for="person1-height">Person 1 Height:</label>
-                <input type="range" id="person1-height" min="30" max="300" value="100">
-                <span id="person1-height-value">100px</span>
-            </div>
-            <div class="upload-group">
-                <label for="person1-x">Person 1 X Position:</label>
-                <input type="range" id="person1-x" min="0" max="500" value="50">
-                <span id="person1-x-value">50px</span>
-            </div>
-            <div class="upload-group">
-                <label for="person1-y">Person 1 Y Position:</label>
-                <input type="range" id="person1-y" min="0" max="400" value="50">
-                <span id="person1-y-value">50px</span>
-            </div>
-        </div>
-
-        <div class="p1-controls">
-            <h3>Person 2 Adjustments</h3>
-            <div class="upload-group">
-                <label for="person2-width">Person 2 Width:</label>
-                <input type="range" id="person2-width" min="30" max="300" value="100">
-                <span id="person2-width-value">100px</span>
-            </div>
-            <div class="upload-group">
-                <label for="person2-height">Person 2 Height:</label>
-                <input type="range" id="person2-height" min="30" max="300" value="100">
-                <span id="person2-height-value">100px</span>
-            </div>
-            <div class="upload-group">
-                <label for="person2-x">Person 2 X Position:</label>
-                <input type="range" id="person2-x" min="0" max="500" value="200">
-                <span id="person2-x-value">200px</span>
-            </div>
-            <div class="upload-group">
-                <label for="person2-y">Person 2 Y Position:</label>
-                <input type="range" id="person2-y" min="0" max="400" value="50">
-                <span id="person2-y-value">50px</span>
-            </div>
-        </div>
-
-        <div class="enhanced-output">
-            <h3>Enhanced Output</h3>
-            <img id="enhanced-image" src="" alt="Enhanced Image" style="display:none;">
-            <a id="download-enhanced" class="download-btn" href="#" style="display:none;">Download Enhanced Image</a>
-            <img id="harmonized-image" src="" alt="Harmonized Image" style="display:none;">
-            <a id="download-harmonized" class="download-btn" href="#" style="display:none;">Download Harmonized</a>
-        </div>
-    </section>
-
-    <script src="static/script.js"></script>
-</body>
-</html>
+<header><span class="brand">PHOTO FUSION <small>V2</small></span><span class="muted">AI-assisted photo composition</span></header>
+<main>
+<section class="intro"><p class="eyebrow">YOUR PHOTOS. ONE SCENE.</p><h1>Bring two people together.</h1><p>Extract people from separate photographs, arrange them in a scene, and match their appearance to the surroundings.</p></section>
+<section class="panel" aria-labelledby="upload-title">
+<h2 id="upload-title">01 · Choose your photos</h2>
+<div class="uploads">
+<label class="upload">Person 1<input id="person1" type="file" accept="image/jpeg,image/png,image/webp"><img id="person1-preview" alt="Person 1 preview" hidden></label>
+<label class="upload">Person 2<input id="person2" type="file" accept="image/jpeg,image/png,image/webp"><img id="person2-preview" alt="Person 2 preview" hidden></label>
+<label class="upload">Background<input id="background" type="file" accept="image/jpeg,image/png,image/webp"><img id="background-preview" alt="Background preview" hidden></label>
+</div>
+<p class="muted">JPEG, PNG or WebP · 48 MiB combined upload limit · Temporary files expire after inactivity.</p>
+<button id="upload-btn" type="button">Extract people</button>
+<p id="upload-status" role="status" aria-live="polite"></p>
+</section>
+<section id="editor" class="panel" hidden>
+<h2>02 · Arrange your scene</h2>
+<div class="workspace">
+<div><canvas id="composite-canvas" aria-label="Composition preview. Use the adjustment controls to position subjects."></canvas><p class="muted">Drag a person to move them. Drag the corner handle to resize.</p></div>
+<div class="tools">
+<div class="toggle"><button type="button" id="select1">Person 1</button><button type="button" id="select2">Person 2</button></div>
+<label>Horizontal position <input id="x" type="range"></label>
+<label>Vertical position <input id="y" type="range"></label>
+<label>Width <input id="w" type="range" min="1"></label>
+<label>Height <input id="h" type="range" min="1"></label>
+<label class="check"><input id="lock-ratio" type="checkbox" checked> Preserve aspect ratio</label>
+<button id="reset" type="button" class="secondary">Reset placement</button>
+<hr>
+<label>Color matching intensity <output id="strength-value">65%</output><input id="harmonization-strength" type="range" min="0" max="100" value="65"></label>
+<label class="check"><input id="contact-shadows" type="checkbox"> Add soft ground shadows</label>
+<label class="check"><input id="retain-final" type="checkbox"> Allow private retention of the final image until the archive fills</label>
+<button id="finalize-btn" type="button">Finalize photograph</button>
+<p id="status-message" role="status" aria-live="polite"></p>
+</div></div></section>
+<section id="results" class="panel" hidden><h2>03 · Compare and download</h2><div class="comparison">
+<figure><figcaption>Original composition</figcaption><img id="enhanced-image" alt="Original composition"><a id="download-enhanced" download="photo-fusion-original.png">Download original</a></figure>
+<figure><figcaption>Harmonized composition</figcaption><img id="harmonized-image" alt="Harmonized composition"><a id="download-harmonized" download="photo-fusion-final.png">Download final</a></figure>
+</div></section>
+</main><footer>Photo Fusion · Non-generative, identity-preserving composition</footer>
+</body></html>
