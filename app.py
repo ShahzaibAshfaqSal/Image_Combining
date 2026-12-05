@@ -90,8 +90,19 @@ def geometry(data, bg):
     return values
 
 
-def compose(p1, p2, bg, coords):
-    return render(p1,p2,bg,coords)[0]
+def transforms(data):
+    output = []
+    for i in (1, 2):
+        angle = data.get(f"angle{i}", 0)
+        flip = data.get(f"flip{i}", False)
+        if isinstance(angle,bool) or not isinstance(angle,(int,float)) or not -180 <= angle <= 180 or not isinstance(flip,bool):
+            raise ValueError("Invalid subject rotation or flip")
+        output.append((angle,flip))
+    return output
+
+
+def compose(p1, p2, bg, coords, transform=None):
+    return render(p1,p2,bg,coords,transforms=transform)[0]
 
 
 def initial(person, bg, side):
@@ -171,7 +182,7 @@ def index():
 
 @app.get("/health")
 def health():
-    return jsonify(status="ok")
+    return jsonify(status="ok",version="2.0",harmonization=os.getenv("HARMONIZATION_MODE","color"),segmentation=os.getenv("SEGMENTATION_MODEL","u2net_human_seg"))
 
 
 @app.get("/images/<sid>/<name>")
@@ -214,7 +225,8 @@ def adjust():
         sid,data = payload()
         p1,p2,bg = (load(sid,name) for name in ("person1.png","person2.png","background.png"))
         coords = geometry(data,bg)
-        store.save(sid,"composite.png",compose(p1,p2,bg,coords))
+        transform = transforms(data)
+        store.save(sid,"composite.png",compose(p1,p2,bg,coords,transform))
         return jsonify(session_id=sid,composite_url=url(sid,"composite.png"))
 
 
@@ -227,12 +239,13 @@ def enhance():
         sid,data = payload()
         p1,p2,bg = (load(sid,name) for name in ("person1.png","person2.png","background.png"))
         coords = geometry(data,bg)
-        store.save(sid,"composite.png",compose(p1,p2,bg,coords))
+        transform = transforms(data)
+        store.save(sid,"composite.png",compose(p1,p2,bg,coords,transform))
         strength = data.get("strength", .65)
         if isinstance(strength, bool) or not isinstance(strength,(int,float)) or not 0 <= strength <= 1:
             raise ValueError("Strength must be between 0 and 1")
         mode = os.getenv("HARMONIZATION_MODE","color")
-        final, method = render(p1,p2,bg,coords,mode=mode,strength=strength,shadows=data.get("shadows") is True)
+        final, method = render(p1,p2,bg,coords,mode=mode,strength=strength,shadows=data.get("shadows") is True,transforms=transform)
         store.save(sid,"harmonized.png",final)
         retained = False
         if data.get("retain_final") is True:
