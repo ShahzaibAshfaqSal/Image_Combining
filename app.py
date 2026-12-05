@@ -13,6 +13,7 @@ from rembg import new_session, remove
 from werkzeug.exceptions import HTTPException
 
 from storage import Storage
+from vision import crop_subject, render
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 48 * 1024**2
@@ -62,12 +63,7 @@ def read_upload(key):
 
 def extract(image):
     result = remove(image, session=segmentation_session()).convert("RGBA")
-    bounds = result.getchannel("A").point(lambda x: 255 if x >= 32 else 0).getbbox()
-    if not bounds:
-        raise ValueError("No foreground detected. Try another photo.")
-    # Keep soft alpha boundaries around the detected subject.
-    alpha_bounds = result.getchannel("A").getbbox()
-    return result.crop(alpha_bounds or bounds)
+    return crop_subject(result)
 
 
 def load(sid, name):
@@ -80,7 +76,7 @@ def geometry(data, bg):
     for i in (1, 2):
         for field in ("x", "y", "w", "h"):
             value = data.get(f"{field}{i}")
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not np.isfinite(value):
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or abs(value) > MAX_SIDE * 4 or not np.isfinite(value):
                 raise ValueError("Invalid placement coordinates")
             value = round(value)
             if field in ("w", "h") and not 1 <= value <= MAX_SIDE * 2:
@@ -88,30 +84,14 @@ def geometry(data, bg):
             if field in ("x", "y") and abs(value) > MAX_SIDE * 4:
                 raise ValueError("Placement out of bounds")
             values.append(value)
+    for i in (0,4):
+        if values[i+2]*values[i+3] > MAX_SIDE**2:
+            raise ValueError("Subject pixel limit exceeded")
     return values
 
 
-def compose(p1, p2, bg, coords, harmonize=False):
-    result = bg.copy()
-    reference = np.asarray(bg.convert("RGB"), dtype=np.float32)
-    for person, (x, y, w, h) in zip((p1, p2), (coords[:4], coords[4:])):
-        person = person.resize((w, h), Image.Resampling.LANCZOS)
-        if harmonize:
-            # Conservative non-generative color matching, only on foreground.
-            # Use the local background, falling back to the full scene if off-canvas.
-            region = reference[max(0,y):min(bg.height,y+h), max(0,x):min(bg.width,x+w)] if x+w>0 and y+h>0 and x<bg.width and y<bg.height else reference
-            if not region.size:
-                region = reference
-            rgba = np.asarray(person, dtype=np.float32).copy()
-            valid = rgba[:,:,3] >= 192
-            if valid.any():
-                src = rgba[:,:,:3][valid].mean(axis=0)
-                dst = region.reshape(-1,3).mean(axis=0)
-                shift = np.clip((dst-src)*0.15, -18, 18)
-                rgba[:,:,:3] = np.clip(rgba[:,:,:3]+shift, 0, 255)
-                person = Image.fromarray(rgba.astype(np.uint8), "RGBA")
-        result.alpha_composite(person, dest=(x,y))
-    return result
+def compose(p1, p2, bg, coords):
+    return render(p1,p2,bg,coords)[0]
 
 
 def initial(person, bg, side):
@@ -248,7 +228,12 @@ def enhance():
         p1,p2,bg = (load(sid,name) for name in ("person1.png","person2.png","background.png"))
         coords = geometry(data,bg)
         store.save(sid,"composite.png",compose(p1,p2,bg,coords))
-        store.save(sid,"harmonized.png",compose(p1,p2,bg,coords,harmonize=True))
+        strength = data.get("strength", .65)
+        if isinstance(strength, bool) or not isinstance(strength,(int,float)) or not 0 <= strength <= 1:
+            raise ValueError("Strength must be between 0 and 1")
+        mode = os.getenv("HARMONIZATION_MODE","color")
+        final, method = render(p1,p2,bg,coords,mode=mode,strength=strength,shadows=data.get("shadows") is True)
+        store.save(sid,"harmonized.png",final)
         retained = False
         if data.get("retain_final") is True:
             try:
@@ -257,7 +242,7 @@ def enhance():
                 log.exception("Final archive unavailable")
         return jsonify(session_id=sid, enhanced_url=url(sid,"composite.png"),
                        harmonized_url=url(sid,"harmonized.png"), retained=retained,
-                       message="Composition and foreground color matching complete." +
+                       method=method, message=f"Composition complete ({method} harmonization)." +
                        (" Final image retained." if retained else ""))
     finally:
         processing.release()
