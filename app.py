@@ -13,13 +13,14 @@ from rembg import new_session, remove
 from werkzeug.exceptions import HTTPException
 
 from storage import Storage
-from vision import crop_subject, render
+from vision import apply_source_mask, export_geometry, render
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 48 * 1024**2
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
-MAX_SIDE = 2048
+MAX_SIDE = 4096
+SEGMENTATION_SIDE = 2048
 MAX_PIXELS = 24_000_000
 Image.MAX_IMAGE_PIXELS = MAX_PIXELS
 store = Storage(
@@ -62,8 +63,14 @@ def read_upload(key):
 
 
 def extract(image):
-    result = remove(image, session=segmentation_session(), alpha_matting=os.getenv("ALPHA_MATTING", "0") == "1").convert("RGBA")
-    return crop_subject(result)
+    # Only the inference copy is reduced; original texture is never taken from model output.
+    proxy = image.copy()
+    proxy.thumbnail((SEGMENTATION_SIDE, SEGMENTATION_SIDE), Image.Resampling.LANCZOS)
+    mask = remove(proxy, session=segmentation_session(), only_mask=True)
+    if os.getenv("ALPHA_MATTING", "0") == "1":
+        refined = remove(proxy, session=segmentation_session(), alpha_matting=True).convert("RGBA")
+        mask = refined.getchannel("A")
+    return apply_source_mask(image, mask)
 
 
 def load(sid, name):
@@ -79,7 +86,7 @@ def geometry(data, bg):
             if isinstance(value, bool) or not isinstance(value, (int, float)) or abs(value) > MAX_SIDE * 4 or not np.isfinite(value):
                 raise ValueError("Invalid placement coordinates")
             value = round(value)
-            if field in ("w", "h") and not 1 <= value <= MAX_SIDE * 2:
+            if field in ("w", "h") and not 1 <= value <= MAX_SIDE:
                 raise ValueError("Invalid subject dimensions")
             if field in ("x", "y") and abs(value) > MAX_SIDE * 4:
                 raise ValueError("Placement out of bounds")
@@ -182,7 +189,7 @@ def index():
 
 @app.get("/health")
 def health():
-    return jsonify(status="ok",version="2.0",harmonization=os.getenv("HARMONIZATION_MODE","color"),segmentation=os.getenv("SEGMENTATION_MODEL","u2net_human_seg"))
+    return jsonify(status="ok",version="2.1",harmonization=os.getenv("HARMONIZATION_MODE","color"),segmentation=os.getenv("SEGMENTATION_MODEL","u2net_human_seg"))
 
 
 @app.get("/images/<sid>/<name>")
@@ -240,6 +247,12 @@ def enhance():
         p1,p2,bg = (load(sid,name) for name in ("person1.png","person2.png","background.png"))
         coords = geometry(data,bg)
         transform = transforms(data)
+        requested = data.get("export_scale", 1)
+        if isinstance(requested, bool) or requested not in (1, 2):
+            raise ValueError("Invalid export scale")
+        size, coords = export_geometry(bg, coords, requested, MAX_SIDE)
+        if size != bg.size:
+            bg = bg.resize(size, Image.Resampling.LANCZOS)
         store.save(sid,"composite.png",compose(p1,p2,bg,coords,transform))
         strength = data.get("strength", .65)
         if isinstance(strength, bool) or not isinstance(strength,(int,float)) or not 0 <= strength <= 1:
@@ -255,7 +268,7 @@ def enhance():
                 log.exception("Final archive unavailable")
         return jsonify(session_id=sid, enhanced_url=url(sid,"composite.png"),
                        harmonized_url=url(sid,"harmonized.png"), retained=retained,
-                       method=method, message=f"Composition complete ({method} harmonization)." +
+                       method=method, width=bg.width, height=bg.height, message=f"Composition complete ({method} harmonization · {bg.width} × {bg.height}px)." +
                        (" Final image retained." if retained else ""))
     finally:
         processing.release()
