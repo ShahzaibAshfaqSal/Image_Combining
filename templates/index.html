@@ -9,22 +9,22 @@
 <script src="/static/script.js" defer></script>
 </head>
 <body>
-<header><span class="brand">PHOTO FUSION <small>V2</small></span><span class="muted">AI-assisted photo composition</span></header>
+<header><a class="brand" href="/" aria-label="Photo Fusion home"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span> photo<span>fusion</span><small>STUDIO</small></a><span class="header-note"><span class="live-dot"></span> Image composition studio</span></header>
 <main>
-<section class="intro"><p class="eyebrow">YOUR PHOTOS. ONE SCENE.</p><h1>Bring two people together.</h1><p>Extract people from separate photographs, arrange them in a scene, and match their appearance to the surroundings.</p></section>
+<section class="intro"><div class="particles" aria-hidden="true"></div><div class="intro-copy"><p class="eyebrow">THE PHOTO FUSION STUDIO</p><h1>Different photos.<br><em>One moment.</em></h1><p>Bring two people into a shared scene. Arrange every detail, balance the light, and export a photograph that feels like yours.</p><div class="intro-meta">01 &nbsp; Import <span></span> 02 &nbsp; Compose <span></span> 03 &nbsp; Export</div></div><div class="hero-art" aria-hidden="true"><div class="art-card art-back"><span>02</span></div><div class="art-card art-front"><span>01</span><div class="art-sun"></div><div class="art-hill"></div><div class="art-hill second"></div></div><div class="art-card art-result"><span>03</span><div class="art-person"></div><div class="art-person second"></div></div></div></section>
 <section class="panel" aria-labelledby="upload-title">
-<h2 id="upload-title">01 · Choose your photos</h2>
+<div class="section-heading"><span class="step-number">01</span><div><h2 id="upload-title">Choose your photos</h2><p>Start with two portraits and a destination background.</p></div></div>
 <div class="uploads">
-<label class="upload">Person 1<input id="person1" type="file" accept="image/jpeg,image/png,image/webp"><img id="person1-preview" alt="Person 1 preview" hidden></label>
-<label class="upload">Person 2<input id="person2" type="file" accept="image/jpeg,image/png,image/webp"><img id="person2-preview" alt="Person 2 preview" hidden></label>
-<label class="upload">Background<input id="background" type="file" accept="image/jpeg,image/png,image/webp"><img id="background-preview" alt="Background preview" hidden></label>
+<label class="upload"><span class="upload-icon" aria-hidden="true">+</span><strong>Person 1</strong><span class="file-name" id="person1-name">Choose an image</span><input id="person1" type="file" accept="image/jpeg,image/png,image/webp"><img id="person1-preview" alt="Person 1 preview" hidden></label>
+<label class="upload"><span class="upload-icon" aria-hidden="true">+</span><strong>Person 2</strong><span class="file-name" id="person2-name">Choose an image</span><input id="person2" type="file" accept="image/jpeg,image/png,image/webp"><img id="person2-preview" alt="Person 2 preview" hidden></label>
+<label class="upload"><span class="upload-icon" aria-hidden="true">+</span><strong>Background</strong><span class="file-name" id="background-name">Choose an image</span><input id="background" type="file" accept="image/jpeg,image/png,image/webp"><img id="background-preview" alt="Background preview" hidden></label>
 </div>
 <p class="muted">JPEG, PNG or WebP · 48 MiB combined upload limit · Temporary files expire after inactivity. Retained images may be lost when the server restarts.</p>
 <button id="upload-btn" type="button">Extract people</button>
 <p id="upload-status" role="status" aria-live="polite"></p>
 </section>
 <section id="editor" class="panel" hidden>
-<h2>02 · Arrange your scene</h2>
+<div class="section-heading"><span class="step-number">02</span><div><h2>Arrange your scene</h2><p>Adjust the position, scale and color of each subject.</p></div></div>
 <div class="workspace">
 <div><canvas id="composite-canvas" aria-label="Composition preview. Use the adjustment controls to position subjects."></canvas><p class="muted">Drag a person to move them. Drag the corner handle to resize.</p></div>
 <div class="tools">
@@ -41,12 +41,12 @@
 <label>Color matching intensity <output id="strength-value">65%</output><input id="harmonization-strength" type="range" min="0" max="100" value="65"></label>
 <label class="check"><input id="contact-shadows" type="checkbox"> Add soft ground shadows</label>
 <label class="check"><input id="retain-final" type="checkbox"> Allow private retention of the final image until the archive fills</label>
-<button id="finalize-btn" type="button">Finalize photograph</button>
+<label>Export resolution<select id="export-scale"><option value="1">Source canvas (recommended)</option><option value="2">High resolution (up to 4096 px)</option></select></label><p id="quality-note" class="muted"></p><button id="finalize-btn" type="button">Render photograph <span aria-hidden="true">↗</span></button>
 <p id="status-message" role="status" aria-live="polite"></p>
 </div></div></section>
-<section id="results" class="panel" hidden><h2>03 · Compare and download</h2><div class="comparison">
+<section id="results" class="panel" hidden><div class="section-heading"><span class="step-number">03</span><div><h2>Compare and download</h2><p id="export-info">Your original and harmonized photographs.</p></div></div><div class="comparison">
 <figure><figcaption>Original composition</figcaption><img id="enhanced-image" alt="Original composition"><a id="download-enhanced" download="photo-fusion-original.png">Download original</a></figure>
 <figure><figcaption>Harmonized composition</figcaption><img id="harmonized-image" alt="Harmonized composition"><a id="download-harmonized" download="photo-fusion-final.png">Download final</a></figure>
 </div></section>
-</main><footer>Photo Fusion · Non-generative, identity-preserving composition</footer>
+</main><footer><span>Photo Fusion Studio</span><span>Made for real photographs. No generative face reconstruction.</span></footer>
 </body></html>
