@@ -155,9 +155,9 @@ async function uploadImages() {
             p2Img.src = result.person2_url;
 
             await Promise.all([
-                new Promise(resolve => bgImg.onload = resolve),
-                new Promise(resolve => p1Img.onload = resolve),
-                new Promise(resolve => p2Img.onload = resolve)
+                new Promise((resolve, reject) => { if (bgImg.complete && bgImg.naturalWidth) resolve(); else { bgImg.onload = resolve; bgImg.onerror = reject; } }),
+                new Promise((resolve, reject) => { if (p1Img.complete && p1Img.naturalWidth) resolve(); else { p1Img.onload = resolve; p1Img.onerror = reject; } }),
+                new Promise((resolve, reject) => { if (p2Img.complete && p2Img.naturalWidth) resolve(); else { p2Img.onload = resolve; p2Img.onerror = reject; } })
             ]);
             drawScene();
             document.getElementById('result').style.display = 'block';
@@ -217,6 +217,7 @@ async function saveComposite() {
             },
             body: JSON.stringify({
                 session_id: sessionId,
+                retain_final: document.getElementById('retain-final').checked,
                 x1: person1.x / scale,
                 y1: person1.y / scale,
                 w1: person1.w / scale,
@@ -265,7 +266,7 @@ async function finalizeImage() {
     statusMessage.textContent = 'Processing enhanced and harmonized images...';
 
     try {
-        await saveComposite();
+        // Finalization now composes directly from the submitted coordinates.
 
         if (!sessionId) {
             throw new Error('No session ID available. Please upload images first.');
@@ -277,6 +278,7 @@ async function finalizeImage() {
             },
             body: JSON.stringify({
                 session_id: sessionId,
+                retain_final: document.getElementById('retain-final').checked,
                 x1: person1.x / scale,
                 y1: person1.y / scale,
                 w1: person1.w / scale,
@@ -358,6 +360,7 @@ async function applyHarmonizer() {
             },
             body: JSON.stringify({
                 session_id: sessionId,
+                retain_final: document.getElementById('retain-final').checked,
                 x1: person1.x / scale,
                 y1: person1.y / scale,
                 w1: person1.w / scale,
@@ -550,6 +553,7 @@ window.addEventListener('beforeunload', (event) => {
     if (sessionId) {
         fetch(`/cleanup?session_id=${sessionId}`, {
             method: 'DELETE',
+            keepalive: true,
             credentials: 'include' // Include if using session cookies
         }).catch(error => console.error('Cleanup request failed:', error));
     }
